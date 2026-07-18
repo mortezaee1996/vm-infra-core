@@ -316,3 +316,80 @@ Restart service:
 ```bash
 docker restart ntp
 ```
+
+---
+
+# Testing from a Remote Client
+
+The most important validation is to verify that another machine can synchronize with the NTP server.
+
+## Query the NTP Server
+
+```bash
+ntpdate -q <NTP_SERVER_IP>
+```
+
+Example:
+
+```bash
+ntpdate -q 192.168.31.136
+```
+
+Expected output:
+
+```
+2026-07-18 13:39:17 (+0330) +0.007073 +/- 0.000239 192.168.31.136 s4 no-leap
+```
+
+A successful response indicates that:
+
+- The NTP server is reachable.
+- UDP port 123 is accessible.
+- The server is responding correctly.
+- Time synchronization is working.
+
+---
+
+## Using ntpdig
+
+```bash
+ntpdig <NTP_SERVER_IP>
+```
+
+Example:
+
+```bash
+ntpdig 192.168.31.136
+```
+
+---
+
+## Verify UDP Port
+
+```bash
+nc -zvu 192.168.31.136 123
+```
+
+---
+
+## Sync the Client Clock
+
+> **Warning:** This command updates the client's system time.
+
+```bash
+sudo ntpdate 192.168.31.136
+```
+
+---
+
+## Verify Current Time
+
+```bash
+date
+```
+
+or
+
+```bash
+timedatectl
+```
