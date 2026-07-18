@@ -1,0 +1,4 @@
+zone "tahlil.local"{
+  type master;
+  file "/etc/bind/db.tahlil.local";
+};

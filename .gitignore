@@ -1,0 +1,26 @@
+# GitLab secrets
+gitlab/config/gitlab-secrets.json
+gitlab/config/gitlab-secrets.current.json
+
+# GitLab data
+gitlab/data/
+gitlab/log/
+
+# JFrog data
+jfrog/var/
+
+# Docker volumes
+*/var/
+*/data/
+*/log/
+
+# GitLab secrets
+gitlab/config/gitlab-secrets*.json
+gitlab/config/ssh_host_*
+
+# JFrog runtime data
+jfrog/var/
+
+# Docker volumes
+**/data/
+**/logs/

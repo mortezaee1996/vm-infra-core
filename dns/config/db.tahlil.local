@@ -1,0 +1,17 @@
+$TTL 86400
+
+@   IN  SOA dns.tahlil.local. admin.tahlil.local. (
+        2026061701
+        3600
+        1800
+        604800
+        86400
+)
+
+@       IN NS  dns.tahlil.local.
+
+
+dns     IN A   192.168.31.133
+gitlab  IN A   192.168.31.133
+jfrog   IN A   192.168.31.133
+ntp     IN A   192.168.31.133

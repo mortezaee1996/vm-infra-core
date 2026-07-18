@@ -1,19 +1,60 @@
 services:
- gitlab:
-  image: gitlab/gitlab-ee:latest
-  container_name: gitlab
-  restart: unless-stopped
 
-  ports:
-   - "8080:80"
-   - "2222:22"
+  dns:
+    image: internetsystemsconsortium/bind9:9.18
+    container_name: dns-server-v01
+    restart: unless-stopped
 
-  volumes:
-   - ./config:/etc/gitlab
-   - ./log:/var/log/gitlab
-   - ./data:/var/opt/gitlab
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
 
+    volumes:
+      - ./dns/config:/etc/bind
 
-  environment:
-   GITLAB_OMNIBUS_CONFIG: |
-    external_url 'http://192.168.31.136'
+  ntp:
+   image: vm1-ntp-ntp:latest
+   container_name: ntp-server
+   restart: unless-stopped
+
+   ports:
+    - "123:123/udp"
+
+   cap_add:
+    - SYS_TIME
+    - SYS_NICE
+
+  gitlab:
+    image: gitlab/gitlab-ee:latest
+    container_name: gitlab
+    hostname: gitlab
+    restart: unless-stopped
+
+    ports:
+      - "8080:80"
+      - "2222:22"
+
+    volumes:
+      - ./gitlab/config:/etc/gitlab
+      - ./gitlab/log:/var/log/gitlab
+      - ./gitlab/data:/var/opt/gitlab
+
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://192.168.31.136'
+
+  artifactory:
+    image: releases-docker.jfrog.io/jfrog/artifactory-oss:latest
+    container_name: artifactory
+    restart: unless-stopped
+
+    ports:
+      - "8081:8081"
+      - "8082:8082"
+
+    environment:
+      JF_SHARED_NODE_ID: node1
+      JF_SHARED_NODE_NAME: artifactory-node1
+
+    volumes:
+      - ./jfrog/var:/var/opt/jfrog/artifactory
