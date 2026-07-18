@@ -13,16 +13,16 @@ services:
       - ./dns/config:/etc/bind
 
   ntp:
-   image: vm1-ntp-ntp:latest
-   container_name: ntp-server
-   restart: unless-stopped
+    image: vm1-ntp-ntp:latest
+    container_name: ntp-server
+    restart: unless-stopped
 
-   ports:
-    - "123:123/udp"
+    ports:
+      - "123:123/udp"
 
-   cap_add:
-    - SYS_TIME
-    - SYS_NICE
+    cap_add:
+      - SYS_TIME
+      - SYS_NICE
 
   gitlab:
     image: gitlab/gitlab-ee:latest
@@ -43,10 +43,26 @@ services:
       GITLAB_OMNIBUS_CONFIG: |
         external_url 'http://192.168.31.136'
 
+  postgres-artifactory:
+    image: postgres:16
+    container_name: artifactory-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: artifactory
+      POSTGRES_USER: artifactory
+      POSTGRES_PASSWORD: Artifactory@123
+
+    volumes:
+      - ./postgres-artifactory:/var/lib/postgresql/data
+
   artifactory:
     image: releases-docker.jfrog.io/jfrog/artifactory-oss:latest
     container_name: artifactory
     restart: unless-stopped
+
+    depends_on:
+      - postgres-artifactory
 
     ports:
       - "8081:8081"
@@ -55,6 +71,12 @@ services:
     environment:
       JF_SHARED_NODE_ID: node1
       JF_SHARED_NODE_NAME: artifactory-node1
+
+      JF_SHARED_DATABASE_TYPE: postgresql
+      JF_SHARED_DATABASE_DRIVER: org.postgresql.Driver
+      JF_SHARED_DATABASE_URL: jdbc:postgresql://postgres-artifactory:5432/artifactory
+      JF_SHARED_DATABASE_USERNAME: artifactory
+      JF_SHARED_DATABASE_PASSWORD: Artifactory@123
 
     volumes:
       - ./jfrog/var:/var/opt/jfrog/artifactory
